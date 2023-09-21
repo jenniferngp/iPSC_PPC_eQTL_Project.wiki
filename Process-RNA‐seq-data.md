@@ -32,34 +32,33 @@ samtools sort -m 2G -n -o ${dir}/Aligned.out.namesorted.bam -@ 16 ${dir}/Aligned
 samtools fixmate -@ 16 -m ${dir}/Aligned.out.namesorted.bam ${dir}/Aligned.out.namesorted.fixmate.bam
 ```
 
-# 5. Sort bam
-```samtools sort -m 2G -o ${dir}/Aligned.out.sorted.bam -@ 16 ${dir}/Aligned.out.namesorted.fixmate.bam```
+5. Sort bam
+```
+samtools sort -m 2G -o ${dir}/Aligned.out.sorted.bam -@ 16 ${dir}/Aligned.out.namesorted.fixmate.bam
+```
 
-# 6. Index bam
-```samtools index -@ 16 ${dir}/Aligned.out.sorted.bam```
-
-5. Index bam
+6. Index bam
 ```
 samtools index -@ 16 ${dir}/Aligned.out.sorted.bam
 ```
 
-6. Mark duplicates
+7. Mark duplicates
 ```
-samtools markdup -@ 16 -s -T ${temp_prefix} ${bam} ${sorted_bam}
+samtools markdup -@ 16 -s -T ${dir}/temp ${dir}/Aligned.out.sorted.bam ${dir}/Aligned.out.sorted.mdup.bam
 ```
 
-7. Run flagstats
+8. Run flagstats
 ```
 samtools flagstat -@ 16 ${dir}/Aligned.out.sorted.mdup.bam > ${dir}/Aligned.out.sorted.mdup.bam.flagstat
 ```
 
-8. Reformat header
+9. Reformat header
 This step may be optional for your dataset. 
 ```
 samtools view -H ${dir}/Aligned.out.sorted.mdup.bam | sed 's,^@RG.*,@RG\tID:None\tSM:None\tLB:None\tPL:Illumina,g' | samtools reheader - ${dir}/Aligned.out.sorted.mdup.bam > ${dir}/Aligned.out.sorted.mdup.reheader.bam
 ```
 
-9. Run Picard
+10. Run Picard
 ```
 java -jar /software/picard-2.20.1/picard.jar \
 CollectRnaSeqMetrics \
@@ -70,7 +69,7 @@ REF_FLAT=${dir}/refFlat.txt.gz \
 STRAND=NONE
 ```
 
-10. Run RSEM
+11. Run RSEM
 ```
 rsem-calculate-expression --bam --num-threads 16 --no-bam-output --seed 3272015 --estimate-rspd --forward-prob 0 --paired-end ${bam} ${reference} ${prefix}"
 ```
