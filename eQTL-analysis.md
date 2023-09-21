@@ -1,8 +1,28 @@
 This tutorial shows how to run eQTL analysis. 
 
-# Prepare expression data
-We aggregated TPM counts for all autosomal genes in each sample.
+# Process RNA-seq data
 
+``` bash
+STAR \
+--runThreadN 16 \
+--genomeDir ${reference} \
+--genomeLoad NoSharedMemory \
+--readFilesCommand zcat \
+--readFilesIn ${in_files[@]} \
+--outSAMattributes All \
+--outSAMunmapped Within \
+--outSAMattrRGline ID:1 PL:ILLUMINA PU:CARDIPS LB:${name} SM:${name} \
+--outFilterMultimapNmax 20 \
+--outFilterMismatchNmax 999 \
+--alignIntronMin 20 \
+--alignIntronMax 1000000 \
+--alignMatesGapMax 1000000 \
+--outSAMtype BAM Unsorted \
+--outFileNamePrefix ${dir}/ \
+--quantMode TranscriptomeSAM
+```
+
+# Prepare expression data
 We first filter for genes that were expressed with TPM > 1 in 10% of the samples. 
 
 ``` R
