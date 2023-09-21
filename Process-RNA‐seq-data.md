@@ -1,6 +1,6 @@
 In this tutorial, I will only show the major steps although intermediate steps can be found here: [rna_pipeline.pbs](https://github.com/jenniferngp/iPSC_PPC_eQTL_Project/blob/main/rna_pipeline.pbs)
 
-1. Align reads 
+# Align reads 
 
 STAR (Spliced Transcripts Alignment to a Reference) is an ultrafast and one of the most popular aligners for bulk RNA-seq and supports quantification for splice-junction. 
 
