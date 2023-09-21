@@ -112,5 +112,11 @@ peerdata = calculate_peer_factors(outfolder, expdata, peer_factor_n, n_genes)
 
 
 # Prepare genotype data
-To streamline eQTL mapping, we will extract all variants that will be tested for each gene. 
+
+```
+bcftools view -f PASS -r ${region} -q ${maf}:minor -s ${samples} --force-samples ${vcf} -O v -o ${tmpfile}
+sed "s/^chr//" ${tmpfile} | bcftools view -Oz -o ${outfile}
+bcftools index --tbi -f ${outfile}
+
+```
 
