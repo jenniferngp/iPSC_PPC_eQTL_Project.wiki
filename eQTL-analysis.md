@@ -104,7 +104,7 @@ calculate_peer_factors = function(outfolder, expdata, peer_factor_n = 10, n_gene
     return(factors)
 }
 
-peer_factor_n = 100 # developer recommends setting this to 25% of the samples
+peer_factor_n = # developer recommends setting this to 25% of the samples
 n_genes = 1000
 peerdata = calculate_peer_factors(outfolder, expdata, peer_factor_n, n_genes)
 
