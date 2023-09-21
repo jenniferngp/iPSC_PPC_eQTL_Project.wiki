@@ -121,7 +121,7 @@ bcftools index --tbi -f ${tmpvcf}
 
 ```
 
-Normalize the VCF and filter for variants that were genotyped in 99% of the individuals and in Hardy-Weinberg equilibrium
+Normalize the VCF to separate multi-allelic variants and filter for variants that were genotyped in 99% of the individuals and in Hardy-Weinberg equilibrium
 ```
 bcftools norm -m- ${tmp_vcf} | bcftools filter -i 'F_PASS(GT!="mis") > 0.99 -Oz -o ${tmpvcf2}
 vcftools --gzvcf ${tmpvcf2} --hwe 0.000001 --max-missing 0.99 --recode --out ${tmpvcf3}
