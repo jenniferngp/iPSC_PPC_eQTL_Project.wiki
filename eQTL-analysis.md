@@ -58,7 +58,7 @@ invisible(lapply(gene_ids, function(gene)
 
 We will also run PEER factors. 
 
-```
+``` R
 calculate_peer_factors = function(outfolder, expdata, peer_factor_n = 10, n_genes = 0)
 {
     tpm_f_std_norm    = expdata$tpm_f_std_norm
@@ -104,7 +104,7 @@ calculate_peer_factors = function(outfolder, expdata, peer_factor_n = 10, n_gene
     return(factors)
 }
 
-peer_factor_n = 100
+peer_factor_n = 100 # developer recommends setting this to 25% of the samples
 n_genes = 1000
 peerdata = calculate_peer_factors(outfolder, expdata, peer_factor_n, n_genes)
 
