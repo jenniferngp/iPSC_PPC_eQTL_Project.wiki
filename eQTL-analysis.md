@@ -3,9 +3,12 @@ This tutorial shows how to run eQTL analysis.
 # Prepare expression data
 We aggregated TPM counts for all autosomal genes in each sample.
 
-We then filtered for genes that were expressed with TPM > 1 in 10% of the samples. 
+We first filter for genes that were expressed with TPM > 1 in 10% of the samples. 
 
 ``` R
+min_tpm = 1
+min_samples = 0.20
+
 expressed[as.matrix(tpm) <  min_tpm] = 0
 expressed[as.matrix(tpm) >= min_tpm] = 1
 
