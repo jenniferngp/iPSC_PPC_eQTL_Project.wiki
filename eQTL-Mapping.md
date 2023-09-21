@@ -113,10 +113,50 @@ peerdata = calculate_peer_factors(outfolder, expdata, peer_factor_n, n_genes)
 
 # Prepare genotype data
 
+First, extract all variants with MAF > 0.05 within 500 Kb of the gene body and that passed filters during variant calling and VCF generation. 
 ```
 bcftools view -f PASS -r ${region} -q ${maf}:minor -s ${samples} --force-samples ${vcf} -O v -o ${tmpfile}
-sed "s/^chr//" ${tmpfile} | bcftools view -Oz -o ${outfile}
-bcftools index --tbi -f ${outfile}
+sed "s/^chr//" ${tmpfile} | bcftools view -Oz -o ${tmpvcf}
+bcftools index --tbi -f ${tmpvcf}
 
 ```
 
+Normalize the VCF and filter for variants that were genotyped in 99% of the individuals and in Hardy-Weinberg equilibrium
+```
+bcftools norm -m- ${tmp_vcf} | bcftools filter -i 'F_PASS(GT!="mis") > 0.99 -Oz -o ${tmpvcf2}
+vcftools --gzvcf ${tmpvcf2} --hwe 0.000001 --max-missing 0.99 --recode --out ${tmpvcf3}
+bgzip -c ${tmpvcf3}.recode.vcf > ${tmpvcf4}
+bcftools index --tbi -f ${tmpvcf4}
+```
+
+Convert genotypes in table format where each row is a variant and each column is a subject
+```
+bcftools query -H -s ${samples} ${tmpvcf4} -f "%CHROM\t%POS\t%REF\t%ALT{0}\t%ID\t%AF[\t%GT]\n" -o ${tmp_gttable}
+
+```
+
+Convert genotype to numerical in R
+
+``` R
+gttable  = read_gttable(tmp_gttable, wgs_list)
+gt_info  = gttable[, c("chrom", "pos", "ref", "alt", "rsid", "id", "af")]
+gtmatrix = as.matrix(gttable[, samples])
+gtmatrix = suppressMessages(mapvalues(gtmatrix, from=c("0|0", "0|1", "1|0", "1|1", ".|.", "0/0", "0/1", "1/0", "1/1", "./."), to=c(0, 0.5, 0.5, 1, NA, 0, 0.5, 0.5, 1, NA)))
+```
+
+Write genotypes to a file
+
+``` R
+class(gtmatrix) = "numeric"
+gtmatrix        = gtmatrix[unlist(apply(gtmatrix, 1, FUN = function(x){sd(x, na.rm = TRUE)})) > 0,]
+gttable         = as.data.frame(gtmatrix)
+gt_info$rsid    = unlist(lapply(gt_info$rsid, function(x)
+{
+    out = "."
+    if(grepl(";", x) == TRUE){out = unlist(strsplit(x, ";"))[[2]]}
+    return(out)
+}))
+
+write.table(gt_info , paste(outfolder, paste("gt_info", gene_id, "txt", sep = "."), sep = "/"), quote = FALSE, sep = "\t", row.names = FALSE, col.names = TRUE)
+write.table(gtmatrix, paste(outfolder, paste("gt_data", gene_id, "txt", sep = "."), sep = "/"), quote = FALSE, sep = "\t", row.names = TRUE , col.names = NA  )
+```
