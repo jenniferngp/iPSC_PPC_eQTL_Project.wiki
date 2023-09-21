@@ -1,4 +1,4 @@
-This tutorial shows how to run eQTL analysis. 
+This tutorial shows how to run eQTL analysis. This pipeline was developed by Dr. Matteo D'Antonio, PhD. 
 
 
 
