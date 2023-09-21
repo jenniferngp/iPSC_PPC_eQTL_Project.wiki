@@ -37,7 +37,7 @@ transform_standard_normal = function(df)
 tpm_f_std_norm = transform_standard_normal(tpm_f)
 ```
 
-To make eQTL mapping more streamlined, we divide each gene into their own file. 
+To make eQTL mapping more streamlined, we divide each gene into their own file, where the first column contains sample IDs, second column is the un-normalized TPM expression, and third column is the normalized TPM expression. 
 
 ``` R
 dir.create(outfolder, showWarnings = FALSE)
@@ -49,7 +49,9 @@ normexp    = expdata$tpm_f_std_norm
     
 invisible(lapply(gene_ids, function(gene)
 {
-   outdata = data.frame(sample_id = sample_ids, raw = as.numeric(rawexp[gene,sample_ids]), norm = as.numeric(normexp[gene,sample_ids]))
+   outdata = data.frame(sample_id = sample_ids, 
+                        raw = as.numeric(rawexp[gene,sample_ids]), 
+                        norm = as.numeric(normexp[gene,sample_ids]))
    fwrite(outdata, paste(outfolder, paste(gene, "txt", sep = "."), sep = "/"), sep = "\t", row.names = FALSE, col.names = TRUE)
 }))
 ``` 
