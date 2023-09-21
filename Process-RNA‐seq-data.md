@@ -1,0 +1,1 @@
+[rna_pipeline.pbs](https://github.com/jenniferngp/iPSC_PPC_eQTL_Project/blob/main/rna_pipeline.pbs)
